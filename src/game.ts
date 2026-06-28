@@ -100,6 +100,7 @@ export class Game {
     this.update(dt);
     this.render();
     this.physics.updateTrail(dt);
+    this.input.clearPressed();
 
     requestAnimationFrame(this.loop);
   };

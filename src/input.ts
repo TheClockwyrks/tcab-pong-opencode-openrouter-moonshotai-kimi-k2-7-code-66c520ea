@@ -1,7 +1,18 @@
 export type Action = 'up1' | 'down1' | 'up2' | 'down2' | 'select' | 'back' | 'mute';
 
+const ACTION_KEYS: Record<Action, string[]> = {
+  up1: ['KeyW'],
+  down1: ['KeyS'],
+  up2: ['ArrowUp'],
+  down2: ['ArrowDown'],
+  select: ['Enter', 'Space'],
+  back: ['Escape', 'KeyP'],
+  mute: ['KeyM'],
+};
+
 export class InputHandler {
-  private keys = new Set<string>();
+  private held = new Set<string>();
+  private pressed = new Set<string>();
 
   constructor() {
     window.addEventListener('keydown', this.onKeyDown);
@@ -17,65 +28,33 @@ export class InputHandler {
 
   private onKeyDown = (e: KeyboardEvent) => {
     if (e.repeat) return;
-    this.keys.add(e.code);
+    this.held.add(e.code);
+    this.pressed.add(e.code);
   };
 
   private onKeyUp = (e: KeyboardEvent) => {
-    this.keys.delete(e.code);
+    this.held.delete(e.code);
+    // Note: do not remove from `pressed` here; it is cleared each frame after
+    // the game logic has had a chance to consume the event.
   };
 
   private onBlur = () => {
-    this.keys.clear();
+    this.held.clear();
+    this.pressed.clear();
   };
 
   isDown(action: Action): boolean {
-    switch (action) {
-      case 'up1':
-        return this.keys.has('KeyW');
-      case 'down1':
-        return this.keys.has('KeyS');
-      case 'up2':
-        return this.keys.has('ArrowUp');
-      case 'down2':
-        return this.keys.has('ArrowDown');
-      case 'select':
-        return this.keys.has('Enter') || this.keys.has('Space');
-      case 'back':
-        return this.keys.has('Escape') || this.keys.has('KeyP');
-      case 'mute':
-        return this.keys.has('KeyM');
-      default:
-        return false;
-    }
+    return ACTION_KEYS[action].some((code) => this.held.has(code));
   }
 
   consume(action: Action): boolean {
-    if (!this.isDown(action)) return false;
-    switch (action) {
-      case 'up1':
-        this.keys.delete('KeyW');
-        break;
-      case 'down1':
-        this.keys.delete('KeyS');
-        break;
-      case 'up2':
-        this.keys.delete('ArrowUp');
-        break;
-      case 'down2':
-        this.keys.delete('ArrowDown');
-        break;
-      case 'select':
-        this.keys.delete('Enter');
-        this.keys.delete('Space');
-        break;
-      case 'back':
-        this.keys.delete('Escape');
-        this.keys.delete('KeyP');
-        break;
-      case 'mute':
-        this.keys.delete('KeyM');
-        break;
-    }
+    const codes = ACTION_KEYS[action];
+    if (!codes.some((code) => this.pressed.has(code))) return false;
+    codes.forEach((code) => this.pressed.delete(code));
     return true;
+  }
+
+  clearPressed() {
+    this.pressed.clear();
   }
 }
