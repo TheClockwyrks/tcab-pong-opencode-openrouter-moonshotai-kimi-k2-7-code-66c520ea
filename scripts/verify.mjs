@@ -103,7 +103,7 @@ async function main() {
     await wait(1200); // countdown
 
     // Let the rally run briefly so the trail/score reflect live play.
-    await wait(2500);
+    await wait(1500);
     await page.screenshot({ path: path.join(PROOF_DIR, 'gameplay.png') });
     console.log('Captured proof/gameplay.png');
 
