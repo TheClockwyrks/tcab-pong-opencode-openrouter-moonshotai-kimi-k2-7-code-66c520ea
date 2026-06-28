@@ -290,13 +290,11 @@ export class Renderer {
   }
 
   drawPause(menuIndex: number) {
-    this.clear();
+    // The caller has already drawn the frozen field; just overlay the menu.
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const { scale, offsetX, offsetY } = this.getScale();
     const { ctx } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    this.drawFieldBackground(scale, offsetX, offsetY);
 
     const cx = this.screenX(FIELD_WIDTH / 2, scale, offsetX);
     const cy = this.screenY(FIELD_HEIGHT / 2, scale, offsetY);
